@@ -1,0 +1,112 @@
+﻿@model IEnumerable<YSTECH.HR.Models.Employee>
+
+@{
+  Layout = "_ListLayout"; // 공용 목록 레이아웃 상속
+  ViewData["Title"] = "사원명부";
+  ViewData["TotalCount"] = Model.Count();
+}
+
+<!-- 1. 검색 조건만 작성 (조회/초기화 버튼은 _ListLayout 기본값 자동 사용) -->
+@section SearchForm {
+  <div class="col-md-4">
+    <label class="erp-label">등록일자</label>
+    <div class="d-flex align-items-center gap-1">
+      <input type="date" name="startDate" value="@Context.Request.Query["startDate"]" class="form-control form-control-sm" />
+      <span>~</span>
+      <input type="date" name="endDate" value="@Context.Request.Query["endDate"]" class="form-control form-control-sm" />
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <label class="erp-label">사용자 ID</label>
+    <input type="text" name="userId" value="@Context.Request.Query["userId"]" class="form-control form-control-sm" placeholder="ID 입력" />
+  </div>
+
+  <div class="col-md-3">
+    <label class="erp-label">사용자명</label>
+    <input type="text" name="userNm" value="@Context.Request.Query["userNm"]" class="form-control form-control-sm" placeholder="이름 입력" />
+  </div>
+
+  <div class="col-md-2">
+    <label class="erp-label">재직상태</label>
+    <select name="status" class="form-select form-select-sm">
+      <option value="">전체</option>
+      <option value="Y" selected="@(Context.Request.Query["status"] == "Y")">사용</option>
+      <option value="N" selected="@(Context.Request.Query["status"] == "N")">미사용</option>
+    </select>
+  </div>
+}
+
+<!-- 2. 그리드 우측 상단 버튼만 작성 -->
+@section ActionButtons {
+  <button type="button" class="btn btn-outline-secondary btn-sm" onclick="downloadExcel()">엑셀 다운로드</button>
+  <a asp-action="Create" class="btn btn-primary btn-sm px-3">등록</a>
+}
+
+<!-- 3. 본문에는 순수 테이블만 작성 -->
+<table class="table table-bordered table-hover align-middle mb-0 erp-grid">
+  <thead class="text-center">
+    <tr>
+      <th style="width: 40px;"><input type="checkbox" class="form-check-input chk-all" /></th>
+      <th style="width: 60px;">No.</th>
+      <th>사용자 ID</th>
+      <th>사용자명</th>
+      <th>사업장</th>
+      <th>사원번호</th>
+      <th>등록일자</th>
+      <th>재직상태</th>
+    </tr>
+  </thead>
+  <tbody>
+    @if (!Model.Any())
+    {
+      <tr>
+        <td colspan="8" class="text-center text-muted py-4">조회된 데이터가 없습니다.</td>
+      </tr>
+    }
+    else
+    {
+      int no = 1;
+      @foreach (var emp in Model)
+      {
+        <tr class="text-center">
+          <td><input type="checkbox" class="form-check-input chk-row" value="@emp.UserId" /></td>
+          <td>@(no++)</td>
+          <td>@emp.UserId</td>
+          <td>@emp.UserNm</td>
+          <td>@emp.Site</td>
+          <td>@emp.EmpNo</td>
+          <td>@emp.EntryDt?.ToString("yyyy-MM-dd")</td>
+          <td>@emp.Status</td>
+        </tr>
+      }
+    }
+  </tbody>
+</table>
+
+<!-- 4. 하단 페이징 (추후 공용 Partial View로 교체 가능) -->
+@section Pagination {
+  <nav>
+    <ul class="pagination pagination-sm mb-0">
+      <li class="page-item disabled"><a class="page-link" href="#">&lt;</a></li>
+      <li class="page-item active"><a class="page-link" href="#">1</a></li>
+      <li class="page-item"><a class="page-link" href="#">2</a></li>
+      <li class="page-item"><a class="page-link" href="#">3</a></li>
+      <li class="page-item"><a class="page-link" href="#">&gt;</a></li>
+    </ul>
+  </nav>
+  <select name="pageSize" class="form-select form-select-sm" style="width: 120px;">
+    <option value="10">10개씩 보기</option>
+    <option value="20">20개씩 보기</option>
+    <option value="50">50개씩 보기</option>
+  </select>
+}
+
+<!-- 5. 이 화면에서만 필요한 개별 스크립트 -->
+@section Scripts {
+  <script>
+    function downloadExcel() {
+        alert('엑셀 다운로드 로직 연결 예정');
+    }
+  </script>
+}

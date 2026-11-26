@@ -1,0 +1,89 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+.left-menu-link {
+  transition: background-color 0.2s ease, padding-left 0.2s ease;
+}
+
+  /* 마우스를 올렸을 때 (활성화되지 않은 메뉴만) */
+  .left-menu-link:not(.active):hover {
+    background-color: #e9ecef;
+    padding-left: 1.25rem;
+  }
+
+.top-menu-btn:hover {
+  color: #0d6efd !important;
+}
+
+.app-shell {
+  display: flex;
+  min-height: calc(100vh - 56px);
+}
+
+.left-sidebar {
+  width: 230px;
+  flex-shrink: 0; /* 화면이 좁아져도 사이드바 너비 고정 */
+  background-color: #f8f9fa;
+  border-right: 1px solid #dee2e6;
+}
+
+/* 로고가 들어갈 좌측 상단 영역 (사이드바와 동일한 230px + 하얀색 배경) */
+.brand-logo-area {
+  width: 230px;
+  height: 56px;
+  flex-shrink: 0;
+  background-color: #ffffff;
+  border-right: 1px solid #dee2e6;
+  border-bottom: 1px solid #dee2e6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+}
+
+.brand-logo-img {
+  max-height: 38px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.top-menu-btn.active {
+  font-weight: 700;
+  color: #ffffff !important;
+  border-bottom: 2px solid #0d6efd;
+}
+
+.left-menu-link.active {
+  background-color: #0d6efd;
+  color: #ffffff !important;
+  font-weight: 600;
+}
