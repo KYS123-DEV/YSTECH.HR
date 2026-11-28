@@ -1,51 +1,39 @@
-using YSTECH.HR.Core;
-using Microsoft.EntityFrameworkCore;
+using YSTECH.HR.Web.Extensions;
 
-namespace YSTECH.HR
+var builder = WebApplication.CreateBuilder(args);
+
+// appsettings.jsonì— ì íŒ ì™¸ë¶€ ì„¤ì • íŒŒì¼ ê²½ë¡œë¥¼ ì½ì–´ Configurationì— ë³‘í•©
+var secretConfigPath = builder.Configuration["SecretConfigPath"];
+if (!string.IsNullOrWhiteSpace(secretConfigPath))
 {
-  public class Program
-  {
-    public static void Main(string[] args)
-    {
-      var builder = WebApplication.CreateBuilder(args);
-
-      // appsettings.json¿¡ ÀûÈù ¿ÜºÎ ¼³Á¤ ÆÄÀÏ °æ·Î¸¦ ÀĞ¾î Configuration¿¡ º´ÇÕ
-      var secretConfigPath = builder.Configuration["SecretConfigPath"];
-      if (!string.IsNullOrWhiteSpace(secretConfigPath))
-      {
-        // optional: false -> ÆÄÀÏÀÌ ¾øÀ¸¸é ½ÇÇà ½Ã Áï½Ã ¿¹¿Ü¸¦ ¶ç¿ö ´©¶ô ¹æÁö
-        // reloadOnChange: true -> ÆÄÀÏ ¼öÁ¤ ½Ã Àç½ÃÀÛ ¾øÀÌ º¯°æ °¨Áö
-        builder.Configuration.AddJsonFile(secretConfigPath, optional: false, reloadOnChange: true);
-      }
-
-      builder.Services.AddControllersWithViews();  // Add services to the container.
-      builder.Services.AddMemoryCache();           // ¸Ş¸ğ¸® Ä³½Ã ¼­ºñ½º µî·Ï
-
-      // EF Core - SQL Server ¿¬°á µî·Ï
-      builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-
-      var app = builder.Build();
-
-      // Configure the HTTP request pipeline.
-      if (!app.Environment.IsDevelopment())
-      {
-        app.UseExceptionHandler("/Home/Error");
-        // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-        app.UseHsts();
-      }
-
-      app.UseHttpsRedirection();
-      app.UseRouting();
-
-      app.UseAuthorization();
-
-      app.MapStaticAssets();
-      app.MapControllerRoute(
-          name: "default",
-          pattern: "{controller=Home}/{action=Index}/{id?}")
-          .WithStaticAssets();
-
-      app.Run();
-    }
-  }
+  // optional: false -> íŒŒì¼ì´ ì—†ìœ¼ë©´ ì‹¤í–‰ ì‹œ ì¦‰ì‹œ ì˜ˆì™¸ë¥¼ ë„ì›Œ ëˆ„ë½ ë°©ì§€
+  // reloadOnChange: true -> íŒŒì¼ ìˆ˜ì • ì‹œ ì¬ì‹œì‘ ì—†ì´ ë³€ê²½ ê°ì§€
+  builder.Configuration.AddJsonFile(secretConfigPath, optional: false, reloadOnChange: true);
 }
+
+// ì„œë¹„ìŠ¤ ë“±ë¡ (Web ì•ë‹¨ / Biz ë’·ë‹¨)
+builder.Services.AddWebMvc();
+builder.Services.AddCookieAuthentication();
+builder.Services.AddBizPersistence(builder.Configuration);
+builder.Services.AddBizServices();
+
+var app = builder.Build();
+
+// HTTP ìš”ì²­ íŒŒì´í”„ë¼ì¸ êµ¬ì„±
+if (!app.Environment.IsDevelopment())
+{
+  app.UseExceptionHandler("/Home/Error");
+  app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapStaticAssets();
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();
+
+app.Run();

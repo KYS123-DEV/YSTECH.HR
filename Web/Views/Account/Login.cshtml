@@ -1,0 +1,234 @@
+﻿@model LoginViewModel
+@{
+  Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <meta content="web_blank" name="shell-type" />
+  <title>로그인 - YSTECH HR</title>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&amp;family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&amp;family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&amp;display=swap" rel="stylesheet" />
+  <style>
+    body {
+      overscroll-behavior: none;
+    }
+
+    main > :first-child {
+      margin-top: 0 !important;
+    }
+
+    main > :last-child {
+      margin-bottom: 0 !important;
+    }
+
+    ::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config" src="~/js/tailwind-config.js"></script>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased min-h-screen flex items-center justify-center p-gutter">
+  <main class="w-full max-w-md mx-auto">
+    <div class="flex flex-col w-full">
+      <!-- Ambient High-Tech Backdrop Elements -->
+      <div class="relative w-full max-w-md mx-auto">
+        <!-- Soft Decorative Aura / Precision Gradients -->
+        <div class="absolute -top-12 -left-10 w-64 h-64 bg-primary-container/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-10 -right-8 w-60 h-60 bg-tertiary-container/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Main Authentication Surface -->
+        <div class="relative bg-surface-container-lowest shadow-xl rounded-xl p-space-xl transition-all duration-300">
+          <!-- Top Brand Header Section -->
+          <div class="flex flex-col items-center text-center">
+            <!-- Official YSTECH Logo -->
+            <div class="w-full flex justify-center mb-space-md">
+              <img alt="YSTECH HR System &amp; Solutions"
+                   class="h-11 object-contain filter drop-shadow-sm select-none"
+                   src="~/images/logo_ystech.png"
+                   asp-append-version="true" />
+            </div>
+            <!-- System Hierarchy / Portal Badge -->
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container/50 text-on-secondary-container mb-space-sm">
+              <span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+              <span class="font-label-md text-caption uppercase tracking-wider">Enterprise HR Portal</span>
+            </div>
+            <h1 class="font-headline-sm text-headline-sm text-on-surface">
+              통합 인사관리 시스템
+            </h1>
+          </div>
+
+          <!-- 로그인 실패 에러 메시지 표시 -->
+          @if (!string.IsNullOrEmpty(Model?.ErrorMessage))
+          {
+            <div class="mt-space-md p-3 rounded-lg bg-error-container text-on-error-container flex items-center gap-2 text-left">
+              <span class="material-symbols-outlined text-[18px] shrink-0">error</span>
+              <span class="font-body-sm text-caption leading-snug">@Model.ErrorMessage</span>
+            </div>
+          }
+
+          <!-- Main Login Form -->
+          <form class="mt-space-lg flex flex-col gap-4"
+                id="loginForm"
+                asp-controller="Account"
+                asp-action="Login"
+                method="post">
+            <input type="hidden" name="returnUrl" value="@Model?.ReturnUrl" />
+
+            <!-- Employee ID / Email Field -->
+            <div class="flex flex-col gap-1.5 text-left">
+              <label class="font-label-lg text-caption text-secondary font-medium" for="userId">
+                사번 또는 회사 이메일 <span class="text-error">*</span>
+              </label>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none">
+                  badge
+                </span>
+                <input class="w-full h-11 pl-11 pr-3 bg-surface-container-low rounded-lg text-on-surface font-body-md text-body-md placeholder:text-outline/70 focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/40 transition-all duration-150"
+                       id="userId"
+                       name="userId"
+                       value="@Model?.UserId"
+                       placeholder="아이디"
+                       autocomplete="username"
+                       required
+                       type="text" />
+              </div>
+            </div>
+
+            <!-- Password Field with Toggle -->
+            <div class="flex flex-col gap-1.5 text-left">
+              <div class="flex items-center justify-between">
+                <label class="font-label-lg text-caption text-secondary font-medium" for="password">
+                  비밀번호 <span class="text-error">*</span>
+                </label>
+                <a class="font-label-md text-caption text-primary hover:text-on-primary-container underline underline-offset-2 transition-colors"
+                   href="javascript:void(0)"
+                   onclick="alert('관리자에게 비밀번호 초기화를 요청해 주세요.');">
+                  사번/비밀번호 찾기
+                </a>
+              </div>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none">
+                  lock
+                </span>
+                <input class="w-full h-11 pl-11 pr-11 bg-surface-container-low rounded-lg text-on-surface font-body-md text-body-md placeholder:text-outline/70 focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container/40 transition-all duration-150"
+                       id="password"
+                       name="password"
+                       placeholder="••••••••••••"
+                       autocomplete="current-password"
+                       required
+                       type="password" />
+                <button aria-label="비밀번호 표시/숨기기"
+                        class="absolute right-3 p-1 rounded hover:bg-surface-container-high text-secondary hover:text-on-surface transition-colors flex items-center justify-center"
+                        id="togglePasswordBtn"
+                        type="button">
+                  <span class="material-symbols-outlined text-[20px]" id="pwIcon">
+                    visibility_off
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Remember Me Checkbox -->
+            <div class="flex items-center justify-between py-1">
+              <label class="flex items-center gap-2 cursor-pointer select-none">
+                <div class="relative flex items-center justify-center">
+                  <input class="peer sr-only" id="rememberMe" name="rememberMe" value="true" type="checkbox" checked="@(Model?.RememberMe == true)" />
+                  <div class="w-4 h-4 bg-surface-container rounded peer-checked:bg-primary-container flex items-center justify-center transition-colors">
+                    <span class="material-symbols-outlined text-surface-container-lowest text-[14px] opacity-0 peer-checked:opacity-100 font-bold transition-opacity">
+                      check
+                    </span>
+                  </div>
+                </div>
+                <span class="font-label-md text-body-sm text-secondary">
+                  로그인 상태 유지
+                </span>
+              </label>
+              <div class="flex items-center gap-1 text-tertiary">
+                <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">
+                  verified_user
+                </span>
+                <span class="font-label-md text-caption">2단계 인증 활성</span>
+              </div>
+            </div>
+
+            <!-- Primary Action Button -->
+            <button class="w-full h-11 mt-1 bg-primary text-on-primary font-label-lg text-label-lg rounded-lg shadow-sm hover:bg-primary/95 active:scale-[0.99] flex items-center justify-center gap-2 transition-all duration-150 cursor-pointer"
+                    id="loginBtn"
+                    type="submit">
+              <span>로그인</span>
+              <span class="material-symbols-outlined text-[18px]">
+                arrow_forward
+              </span>
+            </button>
+
+            <!-- Divider with Typographic Accent -->
+            <div class="relative my-2 flex items-center justify-center">
+              <div class="absolute inset-0 flex items-center">
+                <div class="w-full bg-surface-container-high h-[1px]"></div>
+              </div>
+              <span class="relative px-3 bg-surface-container-lowest font-caption text-caption text-secondary uppercase tracking-widest">
+                또는 사내 통합인증
+              </span>
+            </div>
+
+            <!-- Single Sign-On (SSO) Button -->
+            <button class="w-full h-11 bg-surface-container-low hover:bg-surface-container text-on-surface font-label-lg text-body-md rounded-lg flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
+                    onclick="handleSSO()"
+                    type="button">
+              <span class="material-symbols-outlined text-primary text-[20px]">
+                hub
+              </span>
+              <span>사내 그룹웨어 SSO 연동 로그인</span>
+            </button>
+          </form>
+
+          <!-- Security Warning & Legal Disclaimer Box -->
+          <div class="mt-space-lg p-3 rounded-lg bg-surface-container-low flex items-start gap-2.5 text-left">
+            <span class="material-symbols-outlined text-error text-[18px] shrink-0 mt-0.5" style="font-variation-settings: 'FILL' 1;">
+              security
+            </span>
+            <div class="font-body-sm text-caption text-secondary leading-snug">
+              본 시스템은 <strong>(주)와이에스테크</strong> 임직원 전용 시스템으로 비인가자의 무단 접속 시 정보통신망법에 의거 민·형사상 법적 제재를 받을 수 있습니다.
+            </div>
+          </div>
+
+          <!-- System Status Bar -->
+          <div class="mt-space-md pt-space-sm flex items-center justify-between font-label-mono text-caption text-secondary">
+            <div class="flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+              <span>SYSTEM NORMAL</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-space-md text-center">
+          <p class="font-body-sm text-caption text-secondary/80">
+            YSTECH Inc. All Rights Reserved.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.getElementById('togglePasswordBtn')?.addEventListener('click', () => {
+        const pwInput = document.getElementById('password');
+        const pwIcon = document.getElementById('pwIcon');
+        const isHidden = pwInput.type === 'password';
+
+        pwInput.type = isHidden ? 'text' : 'password';
+        pwIcon.textContent = isHidden ? 'visibility' : 'visibility_off';
+    });
+
+    function handleSSO() {
+        alert('사내 그룹웨어 SSO 연동 기능은 준비 중입니다.');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+﻿@model EmployeeIndexViewModel
+
+@{
+  Layout = "_ListLayout"; // 공용 목록 레이아웃 상속
+  ViewData["Title"] = "사원명부";
+  ViewData["TotalCount"] = Model.TotalCount;
+
+  var startDateValue = Model.Search.StartDate?.ToString("yyyy-MM-dd");
+  var endDateValue = Model.Search.EndDate?.ToString("yyyy-MM-dd");
+
+  var totalPages = Math.Max(1, Model.TotalPages);
+  var startPage = Math.Max(1, Model.Page - 2);
+  var endPage = Math.Min(totalPages, startPage + 4);
+  if (endPage - startPage < 4)
+  {
+    startPage = Math.Max(1, endPage - 4);
+  }
+}
+
+<!-- 1. 검색 조건만 작성 (조회/초기화 버튼은 _ListLayout 기본값 자동 사용) -->
+@section SearchForm {
+  <input type="hidden" name="pageSize" value="@Model.PageSize" />
+
+  <div class="col-md-4">
+    <label class="erp-label">등록일자</label>
+    <div class="d-flex align-items-center gap-1">
+      <input type="date" name="startDate" value="@startDateValue" class="form-control form-control-sm" />
+      <span>~</span>
+      <input type="date" name="endDate" value="@endDateValue" class="form-control form-control-sm" />
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <label class="erp-label">사용자 ID</label>
+    <input type="text" name="userId" value="@Model.Search.UserId" class="form-control form-control-sm" placeholder="ID 입력" />
+  </div>
+
+  <div class="col-md-3">
+    <label class="erp-label">사용자명</label>
+    <input type="text" name="userNm" value="@Model.Search.UserNm" class="form-control form-control-sm" placeholder="이름 입력" />
+  </div>
+
+  <div class="col-md-2">
+    <label class="erp-label">재직상태</label>
+    <select name="status" class="form-select form-select-sm">
+      <option value="">전체</option>
+      <option value="Y" selected="@(Model.Search.Status == "Y")">사용</option>
+      <option value="N" selected="@(Model.Search.Status == "N")">미사용</option>
+    </select>
+  </div>
+}
+
+<!-- 2. 그리드 우측 상단 버튼만 작성 -->
+@section ActionButtons {
+  <button type="button" class="btn btn-outline-secondary btn-sm" onclick="downloadExcel()">엑셀 다운로드</button>
+  <a asp-action="Create" class="btn btn-primary btn-sm px-3">등록</a>
+}
+
+<!-- 3. 본문에는 순수 테이블만 작성 -->
+<table class="table table-bordered table-hover align-middle mb-0 erp-grid">
+  <thead class="text-center">
+    <tr>
+      <th style="width: 40px;"><input type="checkbox" class="form-check-input chk-all" /></th>
+      <th style="width: 60px;">No.</th>
+      <th>사용자 ID</th>
+      <th>사용자명</th>
+      <th>사업장</th>
+      <th>사원번호</th>
+      <th>등록일자</th>
+      <th>재직상태</th>
+    </tr>
+  </thead>
+  <tbody>
+    @if (!Model.Items.Any())
+    {
+      <tr>
+        <td colspan="8" class="text-center text-muted py-4">조회된 데이터가 없습니다.</td>
+      </tr>
+    }
+    else
+    {
+      int no = Model.StartRowNumber;
+      @foreach (var emp in Model.Items)
+      {
+        <tr class="text-center">
+          <td><input type="checkbox" class="form-check-input chk-row" value="@emp.UserId" /></td>
+          <td>@(no++)</td>
+          <td>@emp.UserId</td>
+          <td>@emp.UserNm</td>
+          <td>@emp.Site</td>
+          <td>@emp.EmpNo</td>
+          <td>@emp.EntryDt?.ToString("yyyy-MM-dd")</td>
+          <td>@emp.Status</td>
+        </tr>
+      }
+    }
+  </tbody>
+</table>
+
+<!-- 4. 하단 페이징 (추후 공용 Partial View로 교체 가능) -->
+@section Pagination {
+  <nav>
+    <ul class="pagination pagination-sm mb-0">
+      <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+        <a class="page-link"
+           asp-action="Index"
+           asp-route-startDate="@startDateValue"
+           asp-route-endDate="@endDateValue"
+           asp-route-userId="@Model.Search.UserId"
+           asp-route-userNm="@Model.Search.UserNm"
+           asp-route-status="@Model.Search.Status"
+           asp-route-page="@(Model.Page - 1)"
+           asp-route-pageSize="@Model.PageSize">&lt;</a>
+      </li>
+      @for (int p = startPage; p <= endPage; p++)
+      {
+        <li class="page-item @(p == Model.Page ? "active" : "")">
+          <a class="page-link"
+             asp-action="Index"
+             asp-route-startDate="@startDateValue"
+             asp-route-endDate="@endDateValue"
+             asp-route-userId="@Model.Search.UserId"
+             asp-route-userNm="@Model.Search.UserNm"
+             asp-route-status="@Model.Search.Status"
+             asp-route-page="@p"
+             asp-route-pageSize="@Model.PageSize">@p</a>
+        </li>
+      }
+      <li class="page-item @(Model.Page >= totalPages ? "disabled" : "")">
+        <a class="page-link"
+           asp-action="Index"
+           asp-route-startDate="@startDateValue"
+           asp-route-endDate="@endDateValue"
+           asp-route-userId="@Model.Search.UserId"
+           asp-route-userNm="@Model.Search.UserNm"
+           asp-route-status="@Model.Search.Status"
+           asp-route-page="@(Model.Page + 1)"
+           asp-route-pageSize="@Model.PageSize">&gt;</a>
+      </li>
+    </ul>
+  </nav>
+  <select id="pageSizeSelect" name="pageSize" class="form-select form-select-sm" style="width: 120px;" onchange="changePageSize(this.value)">
+    <option value="10" selected="@(Model.PageSize == 10)">10개씩 보기</option>
+    <option value="20" selected="@(Model.PageSize == 20)">20개씩 보기</option>
+    <option value="50" selected="@(Model.PageSize == 50)">50개씩 보기</option>
+  </select>
+}
+
+<!-- 5. 이 화면에서만 필요한 개별 스크립트 -->
+@section Scripts {
+  <script>
+    function downloadExcel() {
+      alert('엑셀 다운로드 로직 연결 예정');
+    }
+
+    function changePageSize(size) {
+      const form = document.getElementById('searchForm');
+      if (!form) return;
+
+      const pageSizeInput = form.querySelector('input[name="pageSize"]');
+      if (pageSizeInput) {
+        pageSizeInput.value = size;
+      }
+      form.submit();
+    }
+  </script>
+}
