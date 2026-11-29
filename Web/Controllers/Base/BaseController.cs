@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using YSTECH.HR.Biz.Services.Interfaces;
+using YSTECH.HR.Biz.DTOs.Menu;
 
 namespace YSTECH.HR.Web.Controllers.Base;
 
@@ -25,8 +26,18 @@ public abstract class BaseController : Controller
       ActionExecutingContext context,
       ActionExecutionDelegate next)
   {
-    ViewData["MenuList"] = await _menuService.GetMenuListAsync(HttpContext.RequestAborted);
-    await next();
+        var isErrorAction = string.Equals(context.ActionDescriptor.RouteValues["action"], "Error", StringComparison.OrdinalIgnoreCase);
+
+        if (isErrorAction || User.Identity?.IsAuthenticated != true)
+        {
+            ViewData["MenuList"] =  Array.Empty<MenuItemDto>();
+        }
+        else
+        {
+            ViewData["MenuList"] =  await _menuService.GetMenuListAsync(HttpContext.RequestAborted);
+        }
+
+        await next();
   }
 
   // DB에서 메뉴를 수정한 뒤 즉시 반영하고 싶을 때 호출할 헬퍼 메서드

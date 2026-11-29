@@ -20,11 +20,8 @@ builder.Services.AddBizServices();
 var app = builder.Build();
 
 // HTTP 요청 파이프라인 구성
-if (!app.Environment.IsDevelopment())
-{
   app.UseExceptionHandler("/Home/Error");
   app.UseHsts();
-}
 
 app.UseHttpsRedirection();
 app.UseRouting();
