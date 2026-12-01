@@ -1,0 +1,10 @@
+@model BaseViewOptions
+@{
+  var clickHandler = string.IsNullOrWhiteSpace(Model.ExcelDownloadHandler)
+      ? "downloadExcel()"
+      : Model.ExcelDownloadHandler;
+}
+
+<button type="button" class="btn btn-outline-secondary btn-sm" onclick="@clickHandler">
+  엑셀 다운로드
+</button>

@@ -1,9 +1,15 @@
 ﻿@model EmployeeIndexViewModel
 
 @{
-  Layout = "_ListLayout"; // 공용 목록 레이아웃 상속
+  Layout = "BaseView"; // 공용 기본 뷰 레이아웃 상속
   ViewData["Title"] = "사원명부";
-  ViewData["TotalCount"] = Model.TotalCount;
+  ViewData[BaseViewOptions.ViewDataKey] = new BaseViewOptions
+  {
+    ShowSearchArea = true,        // 검색조건 영역 표시
+    ShowSearchButtons = true,     // 조회 / 초기화 버튼 표시
+    ShowExcelDownload = true,     // 엑셀 다운로드 버튼 표시
+    TotalCount = Model.TotalCount // 검색 결과 총 건수 표시
+  };
 
   var startDateValue = Model.Search.StartDate?.ToString("yyyy-MM-dd");
   var endDateValue = Model.Search.EndDate?.ToString("yyyy-MM-dd");
@@ -17,7 +23,7 @@
   }
 }
 
-<!-- 1. 검색 조건만 작성 (조회/초기화 버튼은 _ListLayout 기본값 자동 사용) -->
+<!-- 1. 검색 조건 필드만 작성 (영역/폼과 조회·초기화 버튼은 BaseView에서 공용 제어) -->
 @section SearchForm {
   <input type="hidden" name="pageSize" value="@Model.PageSize" />
 
@@ -50,12 +56,7 @@
   </div>
 }
 
-<!-- 2. 그리드 우측 상단 버튼만 작성 -->
-@section ActionButtons {
-  <button type="button" class="btn btn-outline-secondary btn-sm" onclick="downloadExcel()">엑셀 다운로드</button>
-}
-
-<!-- 3. 본문에는 순수 테이블만 작성 -->
+<!-- 2. 본문에는 순수 테이블만 작성 (엑셀 다운로드 버튼은 BaseViewOptions.ShowExcelDownload = true로 자동 표시) -->
 <table class="table table-bordered table-hover align-middle mb-0 erp-grid">
   <thead class="text-center">
     <tr>
@@ -96,7 +97,7 @@
   </tbody>
 </table>
 
-<!-- 4. 하단 페이징 (추후 공용 Partial View로 교체 가능) -->
+<!-- 3. 하단 페이징 (추후 공용 Partial View로 교체 가능) -->
 @section Pagination {
   <nav>
     <ul class="pagination pagination-sm mb-0">
@@ -145,22 +146,11 @@
   </select>
 }
 
-<!-- 5. 이 화면에서만 필요한 개별 스크립트 -->
+<!-- 4. 이 화면에서만 필요한 개별 스크립트 -->
 @section Scripts {
   <script>
     function downloadExcel() {
       alert('엑셀 다운로드 로직 연결 예정');
-    }
-
-    function changePageSize(size) {
-      const form = document.getElementById('searchForm');
-      if (!form) return;
-
-      const pageSizeInput = form.querySelector('input[name="pageSize"]');
-      if (pageSizeInput) {
-        pageSizeInput.value = size;
-      }
-      form.submit();
     }
   </script>
 }

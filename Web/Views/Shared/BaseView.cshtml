@@ -1,0 +1,155 @@
+@{
+  // 1. 전역 상단/좌측 메뉴 레이아웃(_Layout.cshtml) 상속
+  Layout = "_Layout";
+
+  // 2. 개별 화면에서 전달한 BaseViewOptions 로드 (미지정 시 모든 표시 옵션 기본값 false)
+  var options = ViewData[BaseViewOptions.ViewDataKey] as BaseViewOptions ?? new BaseViewOptions();
+  var searchFormAction = string.IsNullOrWhiteSpace(options.SearchFormAction)
+      ? Context.Request.Path.Value
+      : options.SearchFormAction;
+
+  var hasResultHeader = options.TotalCount.HasValue
+      || IsSectionDefined("ResultTitle")
+      || options.ShowExcelDownload
+      || IsSectionDefined("ActionButtons");
+}
+
+<!-- 1. 상단 검색 조건 영역 (ShowSearchArea = true 일 때 표시) -->
+@if (options.ShowSearchArea)
+{
+  <div class="erp-card p-3 mb-3">
+    <form id="@options.SearchFormId" method="get" action="@searchFormAction">
+      @if (IsSectionDefined("SearchForm"))
+      {
+        <div class="row g-3 align-items-end">
+          @await RenderSectionAsync("SearchForm", required: false)
+        </div>
+      }
+
+      <!-- 조회 / 초기화 버튼 (ShowSearchButtons = true 일 때 표시) -->
+      @if (options.ShowSearchButtons)
+      {
+        <div class="d-flex justify-content-center gap-2 mt-3">
+          @if (IsSectionDefined("SearchButtons"))
+          {
+            @await RenderSectionAsync("SearchButtons", required: false)
+          }
+          else
+          {
+            <partial name="Partials/_SearchButtons" model="options" />
+          }
+        </div>
+      }
+      else if (IsSectionDefined("SearchButtons"))
+      {
+        IgnoreSection("SearchButtons");
+      }
+    </form>
+  </div>
+}
+else
+{
+  if (IsSectionDefined("SearchForm"))
+  {
+    IgnoreSection("SearchForm");
+  }
+  if (IsSectionDefined("SearchButtons"))
+  {
+    IgnoreSection("SearchButtons");
+  }
+}
+
+<!-- 2. 하단 본문 / 그리드 영역 -->
+<div class="erp-card p-3">
+  @if (hasResultHeader)
+  {
+    <!-- 상단 바: 좌측 건수(또는 제목) + 우측 액션 버튼(엑셀 다운로드 및 개별 버튼) -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="fw-bold text-dark">
+        @if (IsSectionDefined("ResultTitle"))
+        {
+          @await RenderSectionAsync("ResultTitle", required: false)
+        }
+        else if (options.TotalCount.HasValue)
+        {
+          <span>검색 결과 (총 <span class="text-primary">@options.TotalCount</span>건)</span>
+        }
+      </div>
+
+      <div class="d-flex gap-2">
+        @if (options.ShowExcelDownload)
+        {
+          <partial name="Partials/_ExcelDownloadButton" model="options" />
+        }
+        @await RenderSectionAsync("ActionButtons", required: false)
+      </div>
+    </div>
+  }
+
+  <!-- 본문 영역 (자식 뷰 본문) -->
+  <div class="table-responsive">
+    @RenderBody()
+  </div>
+
+  <!-- 하단 페이징 영역 -->
+  @if (IsSectionDefined("Pagination"))
+  {
+    <div class="d-flex justify-content-center align-items-center gap-3 mt-3">
+      @await RenderSectionAsync("Pagination", required: false)
+    </div>
+  }
+</div>
+
+<!-- 3. 공용 스크립트 + 자식 뷰의 Scripts 섹션을 최상위 _Layout.cshtml로 전달 -->
+@section Scripts {
+  <script>
+    // 공용 기능: 전체 선택 체크박스(.chk-all)와 행 체크박스(.chk-row) 연동
+    document.addEventListener('DOMContentLoaded', () => {
+      const chkAll = document.querySelector('.chk-all');
+      const rowChecks = Array.from(document.querySelectorAll('.chk-row'));
+      if (!chkAll || rowChecks.length === 0) return;
+
+      chkAll.addEventListener('change', () => {
+        rowChecks.forEach(chk => {
+          chk.checked = chkAll.checked;
+          chk.closest('tr')?.classList.toggle('selected-row', chk.checked);
+        });
+      });
+
+      rowChecks.forEach(chk => {
+        chk.addEventListener('change', () => {
+          chk.closest('tr')?.classList.toggle('selected-row', chk.checked);
+          chkAll.checked = rowChecks.every(item => item.checked);
+        });
+      });
+    });
+
+    // 공용 기능: 페이지당 건수 변경 시 검색 폼 재조회
+    function changePageSize(size) {
+      const form = document.getElementById(@Json.Serialize(options.SearchFormId));
+      if (form) {
+        let pageSizeInput = form.querySelector('input[name="pageSize"]');
+        if (!pageSizeInput) {
+          pageSizeInput = document.createElement('input');
+          pageSizeInput.type = 'hidden';
+          pageSizeInput.name = 'pageSize';
+          form.appendChild(pageSizeInput);
+        }
+        pageSizeInput.value = size;
+        form.submit();
+        return;
+      }
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('pageSize', size);
+      url.searchParams.set('page', '1');
+      window.location.href = url.toString();
+    }
+
+    // 기본 엑셀 다운로드 핸들러 (개별 화면의 Scripts 섹션에서 재정의 가능)
+    function downloadExcel() {
+      alert('엑셀 다운로드 로직이 연결되지 않았습니다.');
+    }
+  </script>
+  @await RenderSectionAsync("Scripts", required: false)
+}

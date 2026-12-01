@@ -1,0 +1,13 @@
+@model BaseViewOptions
+@{
+  var resetUrl = string.IsNullOrWhiteSpace(Model.ResetUrl)
+      ? Context.Request.Path.Value
+      : Model.ResetUrl;
+}
+
+<button type="submit" class="btn btn-primary btn-sm px-4">
+  조회
+</button>
+<a href="@resetUrl" class="btn btn-secondary btn-sm px-4">
+  초기화
+</a>

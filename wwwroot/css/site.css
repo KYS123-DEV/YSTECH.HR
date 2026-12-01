@@ -34,7 +34,7 @@ body {
   transition: background-color 0.2s ease, padding-left 0.2s ease;
 }
 
-  /* ¸¶¿ì½º¸¦ ¿Ã·ÈÀ» ¶§ (È°¼ºÈ­µÇÁö ¾ÊÀº ¸Ş´º¸¸) */
+  /* ë§ˆìš°ìŠ¤ë¥¼ ì˜¬ë ¸ì„ ë•Œ (í™œì„±í™”ë˜ì§€ ì•Šì€ ë©”ë‰´ë§Œ) */
   .left-menu-link:not(.active):hover {
     background-color: #e9ecef;
     padding-left: 1.25rem;
@@ -51,12 +51,12 @@ body {
 
 .left-sidebar {
   width: 230px;
-  flex-shrink: 0; /* È­¸éÀÌ Á¼¾ÆÁ®µµ »çÀÌµå¹Ù ³Êºñ °íÁ¤ */
+  flex-shrink: 0; /* í™”ë©´ì´ ì¢ì•„ì ¸ë„ ì‚¬ì´ë“œë°” ë„ˆë¹„ ê³ ì • */
   background-color: #f8f9fa;
   border-right: 1px solid #dee2e6;
 }
 
-/* ·Î°í°¡ µé¾î°¥ ÁÂÃø »ó´Ü ¿µ¿ª (»çÀÌµå¹Ù¿Í µ¿ÀÏÇÑ 230px + ÇÏ¾á»ö ¹è°æ) */
+/* ë¡œê³ ê°€ ë“¤ì–´ê°ˆ ì¢Œì¸¡ ìƒë‹¨ ì˜ì—­ (ì‚¬ì´ë“œë°”ì™€ ë™ì¼í•œ 230px + í•˜ì–€ìƒ‰ ë°°ê²½) */
 .brand-logo-area {
   width: 230px;
   height: 56px;
@@ -86,4 +86,36 @@ body {
   background-color: #0d6efd;
   color: #ffffff !important;
   font-weight: 600;
+}
+
+/* BaseView ê³µìš© ì¹´ë“œ / ê²€ìƒ‰ì¡°ê±´ / ê·¸ë¦¬ë“œ ìŠ¤íƒ€ì¼ */
+.erp-card {
+  background: #ffffff;
+  border: 1px solid #dee2e6;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.erp-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.erp-grid thead th {
+  background-color: #f1f3f5;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.erp-grid tbody td {
+  font-size: 0.875rem;
+  vertical-align: middle;
+}
+
+.erp-grid tbody tr.selected-row {
+  background-color: #e7f1ff !important;
 }
