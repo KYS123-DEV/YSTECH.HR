@@ -119,3 +119,10 @@ body {
 .erp-grid tbody tr.selected-row {
   background-color: #e7f1ff !important;
 }
+
+.erp-grid th.chk-col,
+.erp-grid td.chk-col {
+  width: 40px;
+  text-align: center;
+  vertical-align: middle;
+}

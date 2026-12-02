@@ -87,7 +87,7 @@ else
   }
 
   <!-- 본문 영역 (자식 뷰 본문) -->
-  <div class="table-responsive">
+  <div class="table-responsive base-view-body" data-show-chkboxes="@options.ShowChkBoxes.ToString().ToLowerInvariant()">
     @RenderBody()
   </div>
 
@@ -102,54 +102,12 @@ else
 
 <!-- 3. 공용 스크립트 + 자식 뷰의 Scripts 섹션을 최상위 _Layout.cshtml로 전달 -->
 @section Scripts {
+  <script src="~/js/base-view.js" asp-append-version="true"></script>
   <script>
-    // 공용 기능: 전체 선택 체크박스(.chk-all)와 행 체크박스(.chk-row) 연동
-    document.addEventListener('DOMContentLoaded', () => {
-      const chkAll = document.querySelector('.chk-all');
-      const rowChecks = Array.from(document.querySelectorAll('.chk-row'));
-      if (!chkAll || rowChecks.length === 0) return;
-
-      chkAll.addEventListener('change', () => {
-        rowChecks.forEach(chk => {
-          chk.checked = chkAll.checked;
-          chk.closest('tr')?.classList.toggle('selected-row', chk.checked);
-        });
-      });
-
-      rowChecks.forEach(chk => {
-        chk.addEventListener('change', () => {
-          chk.closest('tr')?.classList.toggle('selected-row', chk.checked);
-          chkAll.checked = rowChecks.every(item => item.checked);
-        });
-      });
+    BaseView.init({
+      showChkBoxes: @Json.Serialize(options.ShowChkBoxes),
+      searchFormId: @Json.Serialize(options.SearchFormId)
     });
-
-    // 공용 기능: 페이지당 건수 변경 시 검색 폼 재조회
-    function changePageSize(size) {
-      const form = document.getElementById(@Json.Serialize(options.SearchFormId));
-      if (form) {
-        let pageSizeInput = form.querySelector('input[name="pageSize"]');
-        if (!pageSizeInput) {
-          pageSizeInput = document.createElement('input');
-          pageSizeInput.type = 'hidden';
-          pageSizeInput.name = 'pageSize';
-          form.appendChild(pageSizeInput);
-        }
-        pageSizeInput.value = size;
-        form.submit();
-        return;
-      }
-
-      const url = new URL(window.location.href);
-      url.searchParams.set('pageSize', size);
-      url.searchParams.set('page', '1');
-      window.location.href = url.toString();
-    }
-
-    // 기본 엑셀 다운로드 핸들러 (개별 화면의 Scripts 섹션에서 재정의 가능)
-    function downloadExcel() {
-      alert('엑셀 다운로드 로직이 연결되지 않았습니다.');
-    }
   </script>
   @await RenderSectionAsync("Scripts", required: false)
 }

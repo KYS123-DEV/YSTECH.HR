@@ -8,6 +8,9 @@ public class BaseViewOptions
 {
   public const string ViewDataKey = "BaseViewOptions";
 
+  /// <summary>그리드 좌측 체크박스 컬럼 표시 여부 (기본값: false)</summary>
+  public bool ShowChkBoxes { get; init; } = false;
+
   /// <summary>상단 검색조건 영역 표시 여부 (기본값: false)</summary>
   public bool ShowSearchArea { get; init; } = false;
 
