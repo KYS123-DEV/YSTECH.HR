@@ -58,7 +58,7 @@
 }
 
 <!-- 2. 본문에는 순수 데이터 테이블만 작성 (체크박스 컬럼은 BaseViewOptions.ShowChkBoxes = true 시 자동 추가) -->
-<table class="table table-bordered table-hover align-middle mb-0 erp-grid">
+<table id="resultTable" class="table table-bordered table-hover align-middle mb-0 erp-grid">
   <thead class="text-center">
     <tr>
       <th style="width: 60px;">No.</th>
@@ -145,11 +145,7 @@
   </select>
 }
 
-<!-- 4. 이 화면에서만 필요한 개별 스크립트 -->
+<!-- 4. 이 화면에서만 필요한 개별 스크립트 (기본 엑셀 다운로드는 BaseView에서 자동 처리) -->
 @section Scripts {
-  <script>
-    function downloadExcel() {
-      alert('엑셀 다운로드 로직 연결 예정');
-    }
-  </script>
+  @* 서버 전체 데이터 다운로드 등 화면별 커스텀 로직이 필요하면 여기서 function downloadExcel()을 재정의 *@
 }

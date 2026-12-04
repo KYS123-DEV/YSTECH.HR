@@ -34,4 +34,7 @@ public class BaseViewOptions
 
   /// <summary>엑셀 다운로드 버튼 클릭 시 실행할 JS 핸들러 (기본값: downloadExcel())</summary>
   public string ExcelDownloadHandler { get; init; } = "downloadExcel()";
+
+  /// <summary>엑셀 다운로드 기본 파일명 (미지정 시 화면 Title 또는 '조회결과' 사용)</summary>
+  public string? ExcelFileName { get; init; }
 }

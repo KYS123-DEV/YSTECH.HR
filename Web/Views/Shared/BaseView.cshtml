@@ -8,6 +8,11 @@
       ? Context.Request.Path.Value
       : options.SearchFormAction;
 
+  var defaultExcelTitle = ViewData["Title"]?.ToString();
+  var excelFileName = string.IsNullOrWhiteSpace(options.ExcelFileName)
+      ? (string.IsNullOrWhiteSpace(defaultExcelTitle) ? "조회결과" : defaultExcelTitle)
+      : options.ExcelFileName;
+
   var hasResultHeader = options.TotalCount.HasValue
       || IsSectionDefined("ResultTitle")
       || options.ShowExcelDownload
@@ -102,11 +107,16 @@ else
 
 <!-- 3. 공용 스크립트 + 자식 뷰의 Scripts 섹션을 최상위 _Layout.cshtml로 전달 -->
 @section Scripts {
+  @if (options.ShowExcelDownload)
+  {
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  }
   <script src="~/js/base-view.js" asp-append-version="true"></script>
   <script>
     BaseView.init({
       showChkBoxes: @Json.Serialize(options.ShowChkBoxes),
-      searchFormId: @Json.Serialize(options.SearchFormId)
+      searchFormId: @Json.Serialize(options.SearchFormId),
+      excelFileName: @Json.Serialize(excelFileName)
     });
   </script>
   @await RenderSectionAsync("Scripts", required: false)

@@ -1,13 +1,15 @@
 /**
  * BaseView.cshtml 공용 스크립트
  * - ShowChkBoxes = true 시 .erp-grid 테이블에 체크박스 컬럼 자동 주입 및 전체선택/행 강조 연동
+ * - ShowExcelDownload = true 시 .erp-grid 테이블을 SheetJS로 엑셀(.xlsx) 변환 다운로드
  * - 페이지당 건수 변경(changePageSize)
  * - 선택된 행 키 목록 조회(getCheckedRowKeys)
  */
 window.BaseView = (function () {
   let currentConfig = {
     showChkBoxes: false,
-    searchFormId: 'searchForm'
+    searchFormId: 'searchForm',
+    excelFileName: '조회결과'
   };
 
   function createHeaderCheckCell(rowSpan) {
@@ -134,6 +136,58 @@ window.BaseView = (function () {
     window.location.href = url.toString();
   }
 
+  function formatDateStamp(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}${m}${d}`;
+  }
+
+  function downloadExcel(customOptions) {
+    if (typeof window.XLSX === 'undefined') {
+      alert('엑셀 변환 라이브러리(SheetJS)를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.');
+      return;
+    }
+
+    const opts = typeof customOptions === 'string'
+      ? { fileName: customOptions }
+      : (customOptions || {});
+
+    const tableSelector = opts.tableSelector || '.base-view-body table.erp-grid';
+    const table = document.querySelector(tableSelector);
+    if (!table) {
+      alert('엑셀로 변환할 테이블을 찾을 수 없습니다.');
+      return;
+    }
+
+    const dataRows = Array.from(table.querySelectorAll('tbody > tr')).filter(row => {
+      const cells = row.querySelectorAll(':scope > td');
+      return !(cells.length === 1 && cells[0].hasAttribute('colspan'));
+    });
+
+    if (dataRows.length === 0) {
+      alert('다운로드할 데이터가 없습니다.');
+      return;
+    }
+
+    // 원본 테이블을 건드리지 않고 복제한 뒤 체크박스 컬럼(.chk-col)은 엑셀에서 제외
+    const clonedTable = table.cloneNode(true);
+    clonedTable.querySelectorAll('.chk-col').forEach(el => el.remove());
+
+    const baseName = (opts.fileName || currentConfig.excelFileName || '조회결과').trim();
+    const sheetName = (opts.sheetName || baseName)
+      .replace(/[\\/?*[\]:]/g, '')
+      .slice(0, 31) || '조회결과';
+
+    const fileName = baseName.toLowerCase().endsWith('.xlsx')
+      ? baseName
+      : `${baseName}_${formatDateStamp(new Date())}.xlsx`;
+
+    // raw: true로 사원번호 앞자리 0이나 날짜 문자열이 임의 변환되지 않도록 유지
+    const wb = window.XLSX.utils.table_to_book(clonedTable, { sheet: sheetName, raw: true });
+    window.XLSX.writeFile(wb, fileName);
+  }
+
   function init(config) {
     currentConfig = Object.assign({}, currentConfig, config || {});
 
@@ -146,7 +200,8 @@ window.BaseView = (function () {
     init,
     initGridCheckboxes,
     getCheckedRowKeys,
-    changePageSize
+    changePageSize,
+    downloadExcel
   };
 })();
 
@@ -160,6 +215,6 @@ function getCheckedRowKeys(gridSelector) {
 }
 
 // 기본 엑셀 다운로드 핸들러 (개별 화면의 Scripts 섹션에서 재정의 가능)
-function downloadExcel() {
-  alert('엑셀 다운로드 로직이 연결되지 않았습니다.');
+function downloadExcel(options) {
+  window.BaseView.downloadExcel(options);
 }
