@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using YSTECH.HR.Biz.Models;
 using YSTECH.HR.Biz.Models.Base;
 
@@ -22,19 +21,17 @@ public class AppDbContext : DbContext
   // Employee 모델 등록
   public DbSet<Employee> Employees => Set<Employee>();
 
+  // Company(사업장) 모델 등록
+  public DbSet<Company> Companies => Set<Company>();
+
   // MenuItem 모델 등록
   public DbSet<MenuItem> Menus => Set<MenuItem>();
 
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {
     modelBuilder.Entity<Employee>().ToTable("syusr01t", "dbo");
-
-    // 뷰 매핑 및 복합 PK 설정
-    modelBuilder.Entity<MenuItem>(entity =>
-    {
-      entity.ToView("bihr01v_ystech", "dbo");
-      entity.HasKey(m => new { m.PgmId, m.SysKind });
-    });
+    modelBuilder.Entity<Company>(entity => { entity.ToTable("bicon01t", "dbo");  entity.HasKey(c => c.Site); });
+    modelBuilder.Entity<MenuItem>(entity => { entity.ToView("bihr01v_ystech", "dbo"); entity.HasKey(m => new { m.PgmId, m.SysKind }); });
   }
 
   public override int SaveChanges(bool acceptAllChangesOnSuccess)

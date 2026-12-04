@@ -51,8 +51,8 @@
     <label class="erp-label">재직상태</label>
     <select name="status" class="form-select form-select-sm">
       <option value="">전체</option>
-      <option value="A" selected="@(Model.Search.Status == "A")">사용</option>
-      <option value="D" selected="@(Model.Search.Status == "D")">미사용</option>
+      <option value="A" selected="@(Model.Search.Status == "A")">재직</option>
+      <option value="D" selected="@(Model.Search.Status == "D")">퇴사</option>
     </select>
   </div>
 }
@@ -86,10 +86,10 @@
           <td>@(no++)</td>
           <td>@emp.UserId</td>
           <td>@emp.UserNm</td>
-          <td>@emp.Site</td>
+          <td>@(emp.CompanyNm ?? emp.Site)</td>
           <td>@emp.EmpNo</td>
           <td>@emp.EntryDt?.ToString("yyyy-MM-dd")</td>
-          <td>@emp.Status</td>
+          <td>@(emp.Status == "A" ?  "재직" : "퇴사")</td>
         </tr>
       }
     }
@@ -147,5 +147,5 @@
 
 <!-- 4. 이 화면에서만 필요한 개별 스크립트 (기본 엑셀 다운로드는 BaseView에서 자동 처리) -->
 @section Scripts {
-  @* 서버 전체 데이터 다운로드 등 화면별 커스텀 로직이 필요하면 여기서 function downloadExcel()을 재정의 *@
+  <!-- 서버 전체 데이터 다운로드 등 화면별 커스텀 로직이 필요하면 여기서 function downloadExcel()을 재정의 -->
 }

@@ -61,26 +61,37 @@ public class EmployeeService : IEmployeeService
       query = query.Where(e => e.Status == status);
     }
 
-    var totalCount = await query.CountAsync(cancellationToken);
+    var joinedQuery =
+        from e in query
+        join c in _context.Companies.AsNoTracking()
+            on e.Site equals c.Site
+        select new
+        {
+          Employee = e,
+          c.CompanyNm
+        };
+
+    var totalCount = await joinedQuery.CountAsync(cancellationToken);
     var totalPages = totalCount == 0 ? 1 : (int)Math.Ceiling(totalCount / (double)pageSize);
     if (page > totalPages)
     {
       page = totalPages;
     }
 
-    var items = await query
-        .OrderByDescending(e => e.EntryDt)
-        .ThenBy(e => e.UserId)
+    var items = await joinedQuery
+        .OrderByDescending(x => x.Employee.EntryDt)
+        .ThenBy(x => x.Employee.UserId)
         .Skip((page - 1) * pageSize)
         .Take(pageSize)
-        .Select(e => new EmployeeListItemDto
+        .Select(x => new EmployeeListItemDto
         {
-          UserId = e.UserId,
-          UserNm = e.UserNm,
-          Site = e.Site,
-          EmpNo = e.EmpNo,
-          EntryDt = e.EntryDt,
-          Status = e.Status
+          UserId = x.Employee.UserId,
+          UserNm = x.Employee.UserNm,
+          Site = x.Employee.Site,
+          CompanyNm = x.CompanyNm,
+          EmpNo = x.Employee.EmpNo,
+          EntryDt = x.Employee.EntryDt,
+          Status = x.Employee.Status
         })
         .ToListAsync(cancellationToken);
 
